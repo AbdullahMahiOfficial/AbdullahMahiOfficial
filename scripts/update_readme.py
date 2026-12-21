@@ -130,7 +130,11 @@ def replace_block(content, start_marker, end_marker, replacement):
     )
     if not pattern.search(content):
         raise ValueError(f"Markers not found: {start_marker} .. {end_marker}")
-    return pattern.sub(rf"\1\n{replacement}\n\3", content, count=1)
+    return pattern.sub(
+        lambda match: f"{match.group(1)}\n{replacement}\n{match.group(3)}",
+        content,
+        count=1,
+    )
 
 
 def main():
@@ -143,8 +147,20 @@ def main():
     with open("README.md", "r", encoding="utf-8") as f:
         readme = f.read()
 
-    readme = replace_block(readme, "<!-- STATS_START -->", "<!-- STATS_END -->", stats_md)
-    readme = replace_block(readme, "<!-- REPOS_START -->", "<!-- REPOS_END -->", table_md)
+    stats_markers = ("<!-- STATS_START -->", "<!-- STATS_END -->")
+    repos_markers = ("<!-- REPOS_START -->", "<!-- REPOS_END -->")
+    date_markers = ("<!-- DATE_START -->", "<!-- DATE_END -->")
+    extra_markers = ("<!-- EXTRA_START -->", "<!-- EXTRA_END -->")
+
+    if all(marker in readme for marker in (*stats_markers, *repos_markers)):
+        readme = replace_block(readme, *stats_markers, stats_md)
+        readme = replace_block(readme, *repos_markers, table_md)
+    elif all(marker in readme for marker in (*date_markers, *extra_markers)):
+        date_md = f"<sub>🔄 Auto-Synced: {dhaka_date}</sub>"
+        readme = replace_block(readme, *date_markers, date_md)
+        readme = replace_block(readme, *extra_markers, table_md)
+    else:
+        raise ValueError("README does not contain a supported set of update markers")
 
     with open("README.md", "w", encoding="utf-8") as f:
         f.write(readme)
