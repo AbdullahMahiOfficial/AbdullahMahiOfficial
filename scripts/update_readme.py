@@ -3,9 +3,11 @@ import json
 import os
 import re
 import urllib.request
+from pathlib import Path
 
 USERNAME = "AbdullahMahiOfficial"
 TOKEN = os.environ.get("GITHUB_TOKEN")
+SVG_PATH = Path("assets/projects.svg")
 
 IGNORED_REPOS = {
     USERNAME.lower(),
@@ -72,45 +74,65 @@ def format_title(repo: dict) -> str:
     return " ".join(ACRONYMS.get(w.lower(), w.capitalize()) for w in words)
 
 
-def build_table(repos: list[dict]) -> str:
-    visible = [
-        r for r in repos
-        if not r.get("private") and r["name"].lower() not in IGNORED_REPOS
+def build_svg(visible_repos: list[dict]) -> str:
+    width = 1200
+    header_h = 48
+    row_h = 54
+    rows_count = max(len(visible_repos), 1)
+    height = header_h + (rows_count * row_h) + 2
+
+    col_title_x = 24
+    col_year_x = 940
+    col_status_x = 1095
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 {width} {height}" role="img" aria-label="Production Projects">',
+        "  <style>",
+        "    .bg { fill: #0d1117; stroke: #30363d; stroke-width: 1.5; }",
+        "    .hdr { fill: #161b22; }",
+        "    .line { stroke: #21262d; stroke-width: 1; }",
+        "    .th { fill: #e6edf3; font: 600 16px -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; }",
+        "    .title { fill: #58a6ff; font: 600 16px -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; }",
+        "    .meta { fill: #c9d1d9; font: 500 15px -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; }",
+        "    .live { fill: #3fb950; font: 600 15px -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; }",
+        "    .dot { fill: #3fb950; }",
+        "  </style>",
+        f'  <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="8" class="bg"/>',
+        f'  <rect x="1" y="1" width="{width - 2}" height="{header_h}" rx="8" class="hdr"/>',
+        f'  <line x1="1" y1="{header_h}" x2="{width - 1}" y2="{header_h}" class="line"/>',
+        f'  <line x1="870" y1="1" x2="870" y2="{height - 1}" class="line"/>',
+        f'  <line x1="1015" y1="1" x2="1015" y2="{height - 1}" class="line"/>',
+        f'  <text x="{col_title_x}" y="31" class="th">Project Title</text>',
+        f'  <text x="{col_year_x}" y="31" text-anchor="middle" class="th">Year</text>',
+        f'  <text x="{col_status_x}" y="31" text-anchor="middle" class="th">Status</text>',
     ]
-    if not visible:
-        return '<p align="center"><em>No public projects available yet.</em></p>'
 
-    rows = [
-        '<table width="100%">',
-        "  <thead>",
-        "    <tr>",
-        '      <th align="left">Project Title</th>',
-        '      <th align="center">Year</th>',
-        '      <th align="center">Status</th>',
-        "    </tr>",
-        "  </thead>",
-        "  <tbody>",
-    ]
+    if not visible_repos:
+        y_mid = header_h + (row_h / 2) + 5
+        parts.append(f'  <text x="{col_title_x}" y="{y_mid}" class="meta">No public projects available yet.</text>')
+    else:
+        for i, repo in enumerate(visible_repos):
+            y_top = header_h + (i * row_h)
+            y_mid = y_top + (row_h / 2) + 5
+            safe_title = html.escape(format_title(repo))
+            safe_url = html.escape(repo["html_url"], quote=True)
+            ts = repo.get("pushed_at") or repo.get("updated_at") or ""
+            year = ts[:4] if len(ts) >= 4 else "—"
 
-    for repo in visible:
-        safe_title = html.escape(format_title(repo))
-        safe_url = html.escape(repo["html_url"], quote=True)
-        timestamp = repo.get("pushed_at") or repo.get("updated_at") or ""
-        year = timestamp[:4] if len(timestamp) >= 4 else "—"
+            if i > 0:
+                parts.append(f'  <line x1="1" y1="{y_top}" x2="{width - 1}" y2="{y_top}" class="line"/>')
 
-        rows.extend([
-            "    <tr>",
-            f'      <td><a href="{safe_url}"><strong>{safe_title}</strong></a></td>',
-            f'      <td align="center">{year}</td>',
-            '      <td align="center">🟢 Live</td>',
-            "    </tr>",
-        ])
+            parts.extend([
+                f'  <a href="{safe_url}">',
+                f'    <text x="{col_title_x}" y="{y_mid}" class="title">{safe_title}</text>',
+                "  </a>",
+                f'  <text x="{col_year_x}" y="{y_mid}" text-anchor="middle" class="meta">{year}</text>',
+                f'  <circle cx="{col_status_x - 28}" cy="{y_mid - 5}" r="5" class="dot"/>',
+                f'  <text x="{col_status_x + 4}" y="{y_mid}" text-anchor="middle" class="live">Live</text>',
+            ])
 
-    rows.extend([
-        "  </tbody>",
-        "</table>",
-    ])
-    return "\n".join(rows)
+    parts.append("</svg>")
+    return "\n".join(parts) + "\n"
 
 
 def replace_block(content: str, start_marker: str, end_marker: str, replacement: str) -> str:
@@ -125,12 +147,19 @@ def replace_block(content: str, start_marker: str, end_marker: str, replacement:
 
 def main() -> None:
     repos = fetch_public_repos()
-    table_md = build_table(repos)
+    visible = [
+        r for r in repos
+        if not r.get("private") and r["name"].lower() not in IGNORED_REPOS
+    ]
+
+    SVG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    SVG_PATH.write_text(build_svg(visible), encoding="utf-8")
+
+    table_md = '<img src="assets/projects.svg" width="100%" alt="Production Projects" />'
 
     with open("README.md", "r", encoding="utf-8") as f:
         readme = f.read()
 
-    # Remove legacy stats block if still present
     readme = re.sub(
         r"<!-- STATS_START -->.*?<!-- STATS_END -->\s*",
         "",
