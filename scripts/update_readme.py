@@ -3,7 +3,6 @@ import json
 import os
 import re
 import urllib.request
-from datetime import datetime, timedelta, timezone
 
 USERNAME = "AbdullahMahiOfficial"
 TOKEN = os.environ.get("GITHUB_TOKEN")
@@ -62,26 +61,36 @@ def build_table(repos):
         if not r.get("private") and r["name"].lower() not in IGNORED_REPOS
     ]
     if not visible:
-        return 0, '<p align="center"><em>No public projects available yet.</em></p>'
+        return '<p align="center"><em>No public projects available yet.</em></p>'
 
-    # GitHub-এ টেবিলের প্রস্থ সমান ও লম্বা রাখতে হেডারে স্পেসিং রাখা হয়েছে
-    title_spacer = "&nbsp;" * 80
-    year_spacer = "&nbsp;" * 6
-    status_spacer = "&nbsp;" * 6
-
-    lines = [
-        f"| Project Title{title_spacer} | {year_spacer}Year{year_spacer} | {status_spacer}Status{status_spacer} |",
-        "|:---|:---:|:---:|",
+    rows = [
+        "<table>",
+        "  <thead>",
+        "    <tr>",
+        '      <th align="left">Project Title</th>',
+        '      <th align="center">Year</th>',
+        '      <th align="center">Status</th>',
+        "    </tr>",
+        "  </thead>",
+        "  <tbody>",
     ]
 
     for repo in visible:
         safe_title = html.escape(format_title(repo))
         year = (repo.get("pushed_at") or repo.get("updated_at") or "")[:4]
-        lines.append(
-            f'| <a href="{repo["html_url"]}"><strong>{safe_title}</strong></a> | {year} | 🟢 Live |'
-        )
+        rows.extend([
+            "    <tr>",
+            f'      <td><a href="{repo["html_url"]}"><strong>{safe_title}</strong></a></td>',
+            f'      <td align="center">{year}</td>',
+            '      <td align="center">🟢 Live</td>',
+            "    </tr>",
+        ])
 
-    return len(visible), "\n".join(lines)
+    rows.extend([
+        "  </tbody>",
+        "</table>",
+    ])
+    return "\n".join(rows)
 
 
 def replace_block(content, start_marker, end_marker, replacement):
@@ -96,20 +105,18 @@ def replace_block(content, start_marker, end_marker, replacement):
 
 def main():
     repos = fetch_public_repos()
-    total_count, table_md = build_table(repos)
-
-    dhaka_date = datetime.now(timezone(timedelta(hours=6))).strftime("%d %b %Y")
-    stats_md = (
-        '<p align="center">'
-        f"<strong>Total Public Projects:</strong> <code>{total_count}</code> · "
-        f"<strong>Last Updated:</strong> <code>{dhaka_date}</code>"
-        "</p>"
-    )
+    table_md = build_table(repos)
 
     with open("README.md", "r", encoding="utf-8") as f:
         readme = f.read()
 
-    readme = replace_block(readme, "<!-- STATS_START -->", "<!-- STATS_END -->", stats_md)
+    # পুরনো STATS ব্লক থাকলে তাও মুছে ফেলবে
+    readme = re.sub(
+        r"<!-- STATS_START -->.*?<!-- STATS_END -->\s*",
+        "",
+        readme,
+        flags=re.DOTALL,
+    )
     readme = replace_block(readme, "<!-- REPOS_START -->", "<!-- REPOS_END -->", table_md)
 
     with open("README.md", "w", encoding="utf-8") as f:
