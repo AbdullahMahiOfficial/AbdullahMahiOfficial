@@ -29,20 +29,37 @@ ACRONYMS = {
 }
 
 
-def fetch_public_repos():
-    url = f"https://api.github.com/users/{USERNAME}/repos?per_page=100&type=public&sort=pushed"
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "github-profile-sync",
-    }
-    if TOKEN:
-        headers["Authorization"] = f"Bearer {TOKEN}"
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+def fetch_public_repos() -> list[dict]:
+    repos: list[dict] = []
+    page = 1
+
+    while True:
+        url = (
+            f"https://api.github.com/users/{USERNAME}/repos"
+            f"?per_page=100&page={page}&type=public&sort=pushed"
+        )
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "github-profile-sync",
+        }
+        if TOKEN:
+            headers["Authorization"] = f"Bearer {TOKEN}"
+
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            batch = json.loads(resp.read().decode("utf-8"))
+
+        if not batch:
+            break
+        repos.extend(batch)
+        if len(batch) < 100:
+            break
+        page += 1
+
+    return repos
 
 
-def format_title(repo):
+def format_title(repo: dict) -> str:
     name_lower = repo["name"].lower()
     if name_lower in CUSTOM_TITLES:
         return CUSTOM_TITLES[name_lower]
@@ -55,7 +72,7 @@ def format_title(repo):
     return " ".join(ACRONYMS.get(w.lower(), w.capitalize()) for w in words)
 
 
-def build_table(repos):
+def build_table(repos: list[dict]) -> str:
     visible = [
         r for r in repos
         if not r.get("private") and r["name"].lower() not in IGNORED_REPOS
@@ -64,7 +81,7 @@ def build_table(repos):
         return '<p align="center"><em>No public projects available yet.</em></p>'
 
     rows = [
-        "<table>",
+        '<table width="100%">',
         "  <thead>",
         "    <tr>",
         '      <th align="left">Project Title</th>',
@@ -77,10 +94,13 @@ def build_table(repos):
 
     for repo in visible:
         safe_title = html.escape(format_title(repo))
-        year = (repo.get("pushed_at") or repo.get("updated_at") or "")[:4]
+        safe_url = html.escape(repo["html_url"], quote=True)
+        timestamp = repo.get("pushed_at") or repo.get("updated_at") or ""
+        year = timestamp[:4] if len(timestamp) >= 4 else "—"
+
         rows.extend([
             "    <tr>",
-            f'      <td><a href="{repo["html_url"]}"><strong>{safe_title}</strong></a></td>',
+            f'      <td><a href="{safe_url}"><strong>{safe_title}</strong></a></td>',
             f'      <td align="center">{year}</td>',
             '      <td align="center">🟢 Live</td>',
             "    </tr>",
@@ -93,7 +113,7 @@ def build_table(repos):
     return "\n".join(rows)
 
 
-def replace_block(content, start_marker, end_marker, replacement):
+def replace_block(content: str, start_marker: str, end_marker: str, replacement: str) -> str:
     pattern = re.compile(
         rf"({re.escape(start_marker)})(.*?)({re.escape(end_marker)})",
         re.DOTALL,
@@ -103,14 +123,14 @@ def replace_block(content, start_marker, end_marker, replacement):
     return pattern.sub(rf"\1\n{replacement}\n\3", content, count=1)
 
 
-def main():
+def main() -> None:
     repos = fetch_public_repos()
     table_md = build_table(repos)
 
     with open("README.md", "r", encoding="utf-8") as f:
         readme = f.read()
 
-    # পুরনো STATS ব্লক থাকলে তাও মুছে ফেলবে
+    # Remove legacy stats block if still present
     readme = re.sub(
         r"<!-- STATS_START -->.*?<!-- STATS_END -->\s*",
         "",
