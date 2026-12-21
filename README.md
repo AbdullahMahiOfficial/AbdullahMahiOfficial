@@ -17,9 +17,15 @@
 <h2 align="center">🏗️ Production Projects &amp; Engineering Portfolio</h2>
 
 <!-- STATS_START -->
+<p align="center"><strong>Total Public Projects:</strong> <code>3</code> · <strong>Last Updated:</strong> <code>21 Dec 2026</code></p>
 <!-- STATS_END -->
 
 <!-- REPOS_START -->
+| Project Title&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Year&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Status&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
+|:---|:---:|:---:|
+| <a href="https://github.com/AbdullahMahiOfficial/aks-postgresql-ha-patroni"><strong>AKS PostgreSQL 16 HA Cluster with Patroni &amp; pgBackRest</strong></a> | 2026 | 🟢 Live |
+| <a href="https://github.com/AbdullahMahiOfficial/Portfolio-1.1"><strong>Portfolio 1.1</strong></a> | 2026 | 🟢 Live |
+| <a href="https://github.com/AbdullahMahiOfficial/k8s-microservices-hpa-autoscaling"><strong>Kubernetes Microservices HPA Autoscaling</strong></a> | 2025 | 🟢 Live |
 <!-- REPOS_END -->
 
 ---
