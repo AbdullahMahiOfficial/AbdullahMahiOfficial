@@ -4,12 +4,19 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "scripts/update_readme.py"
+      - ".github/workflows/sync-readme.yml"
   schedule:
-    - cron: "*/30 * * * *"   # প্রতি ৩০ মিনিটে অটো-চেক ও তারিখ আপডেট
-  workflow_dispatch:          # চাইলে সাথে সাথে ম্যানুয়ালি রান করার জন্য
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: sync-readme-main
+  cancel-in-progress: true
 
 jobs:
   sync-projects:
@@ -17,20 +24,26 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Set up Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Run README update script
+      - name: Update README and SVG
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/update_readme.py
 
-      - name: Commit and push updated README
+      - name: Commit and push changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          git diff --cached --quiet || (git commit -m "chore: sync public repositories" && git push)
+          git add README.md assets/projects.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync profile projects"
+            git pull --rebase origin main
+            git push origin main
+          fi
