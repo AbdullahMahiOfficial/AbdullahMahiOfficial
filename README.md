@@ -17,6 +17,32 @@
 <h2 align="center">🏗️ Production Projects &amp; Engineering Portfolio</h2>
 
 <!-- REPOS_START -->
+<table>
+  <thead>
+    <tr>
+      <th align="left">Project Title</th>
+      <th align="center">Year</th>
+      <th align="center">Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://github.com/AbdullahMahiOfficial/aks-postgresql-ha-patroni"><strong>AKS PostgreSQL 16 HA Cluster with Patroni &amp; pgBackRest</strong></a></td>
+      <td align="center">2026</td>
+      <td align="center">🟢 Live</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/AbdullahMahiOfficial/Portfolio-1.1"><strong>Portfolio 1.1</strong></a></td>
+      <td align="center">2026</td>
+      <td align="center">🟢 Live</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/AbdullahMahiOfficial/k8s-microservices-hpa-autoscaling"><strong>Kubernetes Microservices HPA Autoscaling</strong></a></td>
+      <td align="center">2025</td>
+      <td align="center">🟢 Live</td>
+    </tr>
+  </tbody>
+</table>
 <!-- REPOS_END -->
 
 ---
