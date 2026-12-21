@@ -4,37 +4,23 @@ def build_table(repos):
         if not r.get("private") and r["name"].lower() not in IGNORED_REPOS
     ]
     if not visible:
-        return 0, "_No public projects available yet._"
+        return 0, '<p align="center"><em>No public projects available yet.</em></p>'
 
-    rows = [
-        '<table width="100%">',
-        "  <thead>",
-        "    <tr>",
-        '      <th align="center" width="6%">#</th>',
-        '      <th align="left" width="68%">Project Title</th>',
-        '      <th align="center" width="12%">Year</th>',
-        '      <th align="center" width="14%">Status</th>',
-        "    </tr>",
-        "  </thead>",
-        "  <tbody>",
+    # GitHub-এ টেবিল ফুল-উইডথ রাখার জন্য হেডারে অদৃশ্য স্পেসিং (width lock)
+    title_pad = "&nbsp;" * 68
+    year_pad = "&nbsp;" * 6
+    status_pad = "&nbsp;" * 6
+
+    lines = [
+        f"| Project Title {title_pad} | {year_pad}Year{year_pad} | {status_pad}Status{status_pad} |",
+        "|:---|:---:|:---:|",
     ]
 
-    for idx, repo in enumerate(visible, start=1):
-        num = f"{idx:02d}"
+    for repo in visible:
         title = format_title(repo)
         year = (repo.get("pushed_at") or repo.get("updated_at") or "")[:4]
-        rows.extend([
-            "    <tr>",
-            f'      <td align="center">{num}</td>',
-            f'      <td><a href="{repo["html_url"]}"><strong>{title}</strong></a></td>',
-            f'      <td align="center">{year}</td>',
-            '      <td align="center">🟢 Live</td>',
-            "    </tr>",
-        ])
+        lines.append(
+            f"| **[{title}]({repo['html_url']})** | {year} | 🟢 Live |"
+        )
 
-    rows.extend([
-        "  </tbody>",
-        "</table>",
-    ])
-
-    return len(visible), "\n".join(rows)
+    return len(visible), "\n".join(lines)
