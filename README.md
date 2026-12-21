@@ -17,7 +17,7 @@
 <h2 align="center">🏗️ Production Projects &amp; Engineering Portfolio</h2>
 
 <!-- REPOS_START -->
-<table>
+<table width="100%">
   <thead>
     <tr>
       <th align="left">Project Title</th>
