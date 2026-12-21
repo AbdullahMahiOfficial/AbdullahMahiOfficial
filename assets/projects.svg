@@ -1,40 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1200 212" role="img" aria-label="Production Projects">
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1200 268" role="img" aria-label="Production Projects">
   <style>
     .bg { fill: #0d1117; stroke: #30363d; stroke-width: 1.5; }
     .hdr { fill: #161b22; }
-    .line { stroke: #21262d; stroke-width: 1; }
-    .th { fill: #e6edf3; font: 600 16px -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; }
-    .title { fill: #58a6ff; font: 600 16px -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; }
-    .meta { fill: #c9d1d9; font: 500 15px -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; }
-    .live { fill: #3fb950; font: 600 15px -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; }
+    .line { stroke: #21262d; stroke-width: 1.2; }
+    .th { fill: #e6edf3; font: 700 22px -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; }
+    .title { fill: #58a6ff; font: 600 21px -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; }
+    .meta { fill: #c9d1d9; font: 600 20px -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; }
+    .live { fill: #3fb950; font: 600 20px -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; }
     .dot { fill: #3fb950; }
   </style>
-  <rect x="1" y="1" width="1198" height="210" rx="8" class="bg"/>
-  <rect x="1" y="1" width="1198" height="48" rx="8" class="hdr"/>
-  <line x1="1" y1="48" x2="1199" y2="48" class="line"/>
-  <line x1="870" y1="1" x2="870" y2="211" class="line"/>
-  <line x1="1015" y1="1" x2="1015" y2="211" class="line"/>
-  <text x="24" y="31" class="th">Project Title</text>
-  <text x="940" y="31" text-anchor="middle" class="th">Year</text>
-  <text x="1095" y="31" text-anchor="middle" class="th">Status</text>
+  <rect x="1" y="1" width="1198" height="266" rx="10" class="bg"/>
+  <rect x="1" y="1" width="1198" height="62" rx="10" class="hdr"/>
+  <line x1="1" y1="62" x2="1199" y2="62" class="line"/>
+  <line x1="880" y1="1" x2="880" y2="267" class="line"/>
+  <line x1="1030" y1="1" x2="1030" y2="267" class="line"/>
+  <text x="30" y="40" class="th">Project Title</text>
+  <text x="955" y="40" text-anchor="middle" class="th">Year</text>
+  <text x="1115" y="40" text-anchor="middle" class="th">Status</text>
   <a href="https://github.com/AbdullahMahiOfficial/aks-postgresql-ha-patroni">
-    <text x="24" y="80.0" class="title">AKS PostgreSQL 16 HA Cluster with Patroni &amp; pgBackRest</text>
+    <text x="30" y="103.0" class="title">AKS PostgreSQL 16 HA Cluster with Patroni &amp; pgBackRest</text>
   </a>
-  <text x="940" y="80.0" text-anchor="middle" class="meta">2026</text>
-  <circle cx="1067" cy="75.0" r="5" class="dot"/>
-  <text x="1099" y="80.0" text-anchor="middle" class="live">Live</text>
-  <line x1="1" y1="102" x2="1199" y2="102" class="line"/>
+  <text x="955" y="103.0" text-anchor="middle" class="meta">2026</text>
+  <circle cx="1083" cy="96.0" r="6" class="dot"/>
+  <text x="1123" y="103.0" text-anchor="middle" class="live">Live</text>
+  <line x1="1" y1="130" x2="1199" y2="130" class="line"/>
   <a href="https://github.com/AbdullahMahiOfficial/Portfolio-1.1">
-    <text x="24" y="134.0" class="title">Portfolio 1.1</text>
+    <text x="30" y="171.0" class="title">Portfolio 1.1</text>
   </a>
-  <text x="940" y="134.0" text-anchor="middle" class="meta">2026</text>
-  <circle cx="1067" cy="129.0" r="5" class="dot"/>
-  <text x="1099" y="134.0" text-anchor="middle" class="live">Live</text>
-  <line x1="1" y1="156" x2="1199" y2="156" class="line"/>
+  <text x="955" y="171.0" text-anchor="middle" class="meta">2026</text>
+  <circle cx="1083" cy="164.0" r="6" class="dot"/>
+  <text x="1123" y="171.0" text-anchor="middle" class="live">Live</text>
+  <line x1="1" y1="198" x2="1199" y2="198" class="line"/>
   <a href="https://github.com/AbdullahMahiOfficial/k8s-microservices-hpa-autoscaling">
-    <text x="24" y="188.0" class="title">Kubernetes Microservices HPA Autoscaling</text>
+    <text x="30" y="239.0" class="title">Kubernetes Microservices HPA Autoscaling</text>
   </a>
-  <text x="940" y="188.0" text-anchor="middle" class="meta">2025</text>
-  <circle cx="1067" cy="183.0" r="5" class="dot"/>
-  <text x="1099" y="188.0" text-anchor="middle" class="live">Live</text>
+  <text x="955" y="239.0" text-anchor="middle" class="meta">2025</text>
+  <circle cx="1083" cy="232.0" r="6" class="dot"/>
+  <text x="1123" y="239.0" text-anchor="middle" class="live">Live</text>
 </svg>
