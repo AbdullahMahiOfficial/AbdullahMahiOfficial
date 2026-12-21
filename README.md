@@ -17,16 +17,15 @@
 ## 🏗️ Production Projects & Engineering Portfolio
 
 <!-- STATS_START -->
-**Total Public Projects:** `4` · **Last Updated:** `21 Dec 2026`
+**Total Public Projects:** `3` · **Last Updated:** `21 Dec 2026`
 <!-- STATS_END -->
 
 <!-- REPOS_START -->
-| # | Project Title | Core Stack | Last Updated | Status |
-|:-:|:---|:---|:---:|:---:|
-| 01 | **[Ffcb Fdbgv](https://github.com/AbdullahMahiOfficial/ffcb-fdbgv)** | `Cloud / DevOps` | 2026-12-21 | 🟢 Live |
-| 02 | **[AKS PostgreSQL HA Patroni](https://github.com/AbdullahMahiOfficial/aks-postgresql-ha-patroni)** | `HCL` | 2026-11-24 | 🟢 Live |
-| 03 | **[Portfolio 1.1](https://github.com/AbdullahMahiOfficial/Portfolio-1.1)** | `TypeScript` | 2026-10-01 | 🟢 Live |
-| 04 | **[Implementing and Optimizing Kubernetes Autoscaling for  Microservices Architecture](https://github.com/AbdullahMahiOfficial/k8s-microservices-hpa-autoscaling)** | `Shell` | 2025-05-07 | 🟢 Live |
+| # | Project Title | Year | Status |
+|:-:|:---|:---:|:---:|
+| 01 | **[AKS PostgreSQL 16 HA Cluster with Patroni & pgBackRest](https://github.com/AbdullahMahiOfficial/aks-postgresql-ha-patroni)** | 2026 | 🟢 Live |
+| 02 | **[Portfolio 1.1](https://github.com/AbdullahMahiOfficial/Portfolio-1.1)** | 2026 | 🟢 Live |
+| 03 | **[Kubernetes Microservices HPA Autoscaling](https://github.com/AbdullahMahiOfficial/k8s-microservices-hpa-autoscaling)** | 2025 | 🟢 Live |
 <!-- REPOS_END -->
 
 ---
