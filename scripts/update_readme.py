@@ -7,43 +7,28 @@ from datetime import datetime, timedelta, timezone
 USERNAME = "AbdullahMahiOfficial"
 TOKEN = os.environ.get("GITHUB_TOKEN")
 
-# যে রিপোজিটরিগুলো প্রজেক্ট টেবিলে দেখাতে চান না (যেমন প্রোফাইল রেপো বা পার্সোনাল সাইট)
+# যে রিপোজিটরিগুলো প্রজেক্ট টেবিলে দেখাতে চান না
 IGNORED_REPOS = {
     USERNAME.lower(),
     "portfolio-2.2",
     "updateportfoliosite",
 }
 
-# হাইফেন থেকে স্পেস করার পর যে শব্দগুলো সঠিকভাবে বড় হাতের বা ফরম্যাটেড থাকা উচিত
+# চাইলে এখানে কোনো রিপোর জন্য নিজের পছন্দমতো টাইটেল লিখে দিতে পারেন
+# উদাহরণ: "repo-name": "আপনার পছন্দের প্রফেশনাল নাম"
+CUSTOM_TITLES = {
+    "aks-postgresql-ha-patroni": "AKS PostgreSQL 16 HA Cluster with Patroni & pgBackRest",
+    "k8s-microservices-hpa-autoscaling": "Kubernetes Microservices HPA Autoscaling",
+    "portfolio-1.1": "Portfolio 1.1",
+}
+
 ACRONYMS = {
-    "aks": "AKS",
-    "k8s": "K8s",
-    "ha": "HA",
-    "hpa": "HPA",
-    "ci": "CI",
-    "cd": "CD",
-    "iac": "IaC",
-    "dr": "DR",
-    "api": "API",
-    "sql": "SQL",
-    "postgresql": "PostgreSQL",
-    "mysql": "MySQL",
-    "gpu": "GPU",
-    "cpu": "CPU",
-    "llm": "LLM",
-    "vllm": "vLLM",
-    "keda": "KEDA",
-    "dcgm": "DCGM",
-    "ebpf": "eBPF",
-    "opa": "OPA",
-    "gitops": "GitOps",
-    "devsecops": "DevSecOps",
-    "devops": "DevOps",
-    "sre": "SRE",
-    "finops": "FinOps",
-    "aws": "AWS",
-    "gcp": "GCP",
-    "acr": "ACR",
+    "aks": "AKS", "k8s": "K8s", "ha": "HA", "hpa": "HPA", "ci": "CI", "cd": "CD",
+    "iac": "IaC", "dr": "DR", "api": "API", "sql": "SQL", "postgresql": "PostgreSQL",
+    "mysql": "MySQL", "gpu": "GPU", "cpu": "CPU", "llm": "LLM", "vllm": "vLLM",
+    "keda": "KEDA", "dcgm": "DCGM", "ebpf": "eBPF", "opa": "OPA", "gitops": "GitOps",
+    "devsecops": "DevSecOps", "devops": "DevOps", "sre": "SRE", "finops": "FinOps",
+    "aws": "AWS", "gcp": "GCP", "acr": "ACR",
 }
 
 
@@ -61,40 +46,19 @@ def fetch_public_repos():
 
 
 def format_title(repo):
-    # About -> Description দেওয়া থাকলে সেটিই ব্যবহার করবে
+    name_lower = repo["name"].lower()
+    # ১. যদি CUSTOM_TITLES-এ আপনি নাম লিখে রাখেন, সেটি দেখাবে
+    if name_lower in CUSTOM_TITLES:
+        return CUSTOM_TITLES[name_lower]
+
+    # ২. না থাকলে রিপোর About -> Description ব্যবহার করবে
     desc = (repo.get("description") or "").strip()
     if desc and len(desc) <= 95:
         return desc
 
-    # Description না থাকলে রিপোজিটরির নাম থেকে হাইফেন/আন্ডারস্কোর সরিয়ে প্রফেশনাল টাইটেল বানাবে
-    raw = re.sub(r"[-_]+", " ", repo["name"]).strip()
-    words = raw.split()
-    formatted = []
-    for w in words:
-        lower = w.lower()
-        if lower in ACRONYMS:
-            formatted.append(ACRONYMS[lower])
-        else:
-            formatted.append(w.capitalize())
-    return " ".join(formatted)
-
-
-def format_stack(repo):
-    topics = repo.get("topics") or []
-    lang = repo.get("language")
-    tags = []
-
-    for t in topics[:4]:
-        lower = t.lower()
-        if lower in ACRONYMS:
-            tags.append(f"`{ACRONYMS[lower]}`")
-        else:
-            tags.append(f"`{t.replace('-', ' ').title()}`")
-
-    if lang and lang.lower() not in [t.lower() for t in topics]:
-        tags.append(f"`{lang}`")
-
-    return " · ".join(tags[:5]) if tags else "`Cloud / DevOps`"
+    # ৩. তাও না থাকলে রিপোর নামের হাইফেন/আন্ডারস্কোর সরিয়ে প্রফেশনাল নাম বানাবে
+    words = re.sub(r"[-_]+", " ", repo["name"]).strip().split()
+    return " ".join(ACRONYMS.get(w.lower(), w.capitalize()) for w in words)
 
 
 def build_table(repos):
@@ -102,23 +66,18 @@ def build_table(repos):
         r for r in repos
         if not r.get("private") and r["name"].lower() not in IGNORED_REPOS
     ]
-
     if not visible:
         return 0, "_No public projects available yet._"
 
     lines = [
-        "| # | Project Title | Core Stack | Last Updated | Status |",
-        "|:-:|:---|:---|:---:|:---:|",
+        "| # | Project Title | Year | Status |",
+        "|:-:|:---|:---:|:---:|",
     ]
-
     for idx, repo in enumerate(visible, start=1):
         num = f"{idx:02d}"
         title = format_title(repo)
-        title_cell = f"**[{title}]({repo['html_url']})**"
-        stack_cell = format_stack(repo)
-        updated = (repo.get("pushed_at") or repo.get("updated_at") or "")[:10]
-        status_cell = "🟢 Live"
-        lines.append(f"| {num} | {title_cell} | {stack_cell} | {updated} | {status_cell} |")
+        year = (repo.get("pushed_at") or repo.get("updated_at") or "")[:4]
+        lines.append(f"| {num} | **[{title}]({repo['html_url']})** | {year} | 🟢 Live |")
 
     return len(visible), "\n".join(lines)
 
@@ -137,6 +96,7 @@ def main():
     repos = fetch_public_repos()
     total_count, table_md = build_table(repos)
 
+    # প্রতিদিনের বাংলাদেশ সময় অনুযায়ী তারিখ (স্বয়ংক্রিয়ভাবে বদলাবে)
     dhaka_date = datetime.now(timezone(timedelta(hours=6))).strftime("%d %b %Y")
     stats_md = f"**Total Public Projects:** `{total_count}` · **Last Updated:** `{dhaka_date}`"
 
