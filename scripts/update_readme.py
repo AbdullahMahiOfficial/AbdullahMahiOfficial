@@ -1,116 +1,150 @@
+import json
 import os
 import re
-import json
 import urllib.request
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 
 USERNAME = "AbdullahMahiOfficial"
 TOKEN = os.environ.get("GITHUB_TOKEN")
 
-CORE_PROJECTS = [
-    {
-        "num": "01",
-        "title": "End-to-End DevSecOps & GitOps Automation Platform on Kubernetes",
-        "keywords": ["devsecops", "gitops-automation", "gitops-k8s"],
-        "default_stack": "`Kubernetes` · `GitOps` · `Trivy` · `SonarQube`",
-        "fallback_status": "🟡 Uploading Soon",
-    },
-    {
-        "num": "02",
-        "title": "High-Availability PostgreSQL 16 Cluster on AKS",
-        "keywords": ["pg-ha-aks"],
-        "default_stack": "`Terraform` · `AKS` · `Patroni` · `pgBackRest`",
-        "fallback_status": "⚪ Planned",
-    },
-    {
-        "num": "03",
-        "title": "Kubernetes Autoscaling Optimization for Microservices",
-        "keywords": ["kubernetes-autoscaling", "autoscaling"],
-        "default_stack": "`Kubernetes` · `HPA` · `Shell` · `Microservices`",
-        "fallback_status": "⚪ Planned",
-    },
-]
+# যে রিপোজিটরিগুলো প্রজেক্ট টেবিলে দেখাতে চান না (যেমন প্রোফাইল রেপো বা পার্সোনাল সাইট)
+IGNORED_REPOS = {
+    USERNAME.lower(),
+    "portfolio-2.2",
+    "updateportfoliosite",
+}
 
-GPU_PROJECTS = [
-    {"num": "01", "title": "Zero-Scale AI Gateway (vLLM + KEDA)", "keywords": ["zero-scale-ai", "vllm", "keda"], "default_stack": "Serverless GPU inference & scale-to-zero FinOps", "fallback_status": "🟡 In Progress"},
-    {"num": "02", "title": "Self-Healing GPU Cluster (DCGM + Auto-Evac)", "keywords": ["self-healing-gpu", "dcgm"], "default_stack": "Automated hardware failure detection & node draining", "fallback_status": "⚪ Planned"},
-    {"num": "03", "title": "GitOps LLM Fine-Tuning Pipeline (Argo)", "keywords": ["llm-fine-tuning", "argo-llm", "fine-tuning"], "default_stack": "Automated MLOps & zero-downtime model rollout", "fallback_status": "⚪ Planned"},
-    {"num": "04", "title": "FinOps & Carbon Footprint Dashboard (OpenCost)", "keywords": ["opencost", "finops-gpu", "carbon-footprint"], "default_stack": "Real-time GPU cost & ESG/CO₂ tracking per workload", "fallback_status": "⚪ Planned"},
-    {"num": "05", "title": "Zero-Trust Microservices with eBPF & Cilium", "keywords": ["cilium", "ebpf", "zero-trust"], "default_stack": "Kernel-level networking, mTLS & pod security", "fallback_status": "⚪ Planned"},
-    {"num": "06", "title": "High-Throughput Data Engineering for AI (Alluxio)", "keywords": ["alluxio", "gpu-caching"], "default_stack": "Distributed GPU caching to eliminate data bottlenecks", "fallback_status": "⚪ Planned"},
-    {"num": "07", "title": "GitOps Governance & Policy-As-Code (OPA / Kyverno)", "keywords": ["kyverno", "opa", "policy-as-code"], "default_stack": "Automated security & compliance guardrails", "fallback_status": "⚪ Planned"},
-    {"num": "08", "title": "Multi-Region Active-Active DR Architecture", "keywords": ["multi-region", "active-active-dr"], "default_stack": "Global traffic routing & zero-downtime failover", "fallback_status": "⚪ Planned"},
-    {"num": "09", "title": "Chaos Engineering & Litmus Chaos Playground", "keywords": ["litmus", "chaos-engineering"], "default_stack": "Automated fault injection & resilience validation", "fallback_status": "⚪ Planned"},
-    {"num": "10", "title": "Event-Driven Microservices with Apache Kafka", "keywords": ["kafka", "event-driven"], "default_stack": "High-throughput asynchronous streaming pipeline", "fallback_status": "⚪ Planned"},
-]
+# হাইফেন থেকে স্পেস করার পর যে শব্দগুলো সঠিকভাবে বড় হাতের বা ফরম্যাটেড থাকা উচিত
+ACRONYMS = {
+    "aks": "AKS",
+    "k8s": "K8s",
+    "ha": "HA",
+    "hpa": "HPA",
+    "ci": "CI",
+    "cd": "CD",
+    "iac": "IaC",
+    "dr": "DR",
+    "api": "API",
+    "sql": "SQL",
+    "postgresql": "PostgreSQL",
+    "mysql": "MySQL",
+    "gpu": "GPU",
+    "cpu": "CPU",
+    "llm": "LLM",
+    "vllm": "vLLM",
+    "keda": "KEDA",
+    "dcgm": "DCGM",
+    "ebpf": "eBPF",
+    "opa": "OPA",
+    "gitops": "GitOps",
+    "devsecops": "DevSecOps",
+    "devops": "DevOps",
+    "sre": "SRE",
+    "finops": "FinOps",
+    "aws": "AWS",
+    "gcp": "GCP",
+    "acr": "ACR",
+}
 
 
-def fetch_repos():
-    url = f"https://api.github.com/users/{USERNAME}/repos?per_page=100&type=public"
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "profile-updater"}
+def fetch_public_repos():
+    url = f"https://api.github.com/users/{USERNAME}/repos?per_page=100&type=public&sort=pushed"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "github-profile-sync",
+    }
     if TOKEN:
         headers["Authorization"] = f"Bearer {TOKEN}"
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req) as resp:
+    with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def find_repo(repos, keywords):
-    for repo in repos:
-        name = repo["name"].lower()
-        for kw in keywords:
-            if kw in name:
-                return repo
-    return None
+def format_title(repo):
+    # About -> Description দেওয়া থাকলে সেটিই ব্যবহার করবে
+    desc = (repo.get("description") or "").strip()
+    if desc and len(desc) <= 95:
+        return desc
+
+    # Description না থাকলে রিপোজিটরির নাম থেকে হাইফেন/আন্ডারস্কোর সরিয়ে প্রফেশনাল টাইটেল বানাবে
+    raw = re.sub(r"[-_]+", " ", repo["name"]).strip()
+    words = raw.split()
+    formatted = []
+    for w in words:
+        lower = w.lower()
+        if lower in ACRONYMS:
+            formatted.append(ACRONYMS[lower])
+        else:
+            formatted.append(w.capitalize())
+    return " ".join(formatted)
 
 
-def build_stack(repo, default_stack):
+def format_stack(repo):
     topics = repo.get("topics") or []
     lang = repo.get("language")
-    items = [f"`{t}`" for t in topics[:4]]
-    if not items and lang:
-        items.append(f"`{lang}`")
-    return " · ".join(items) if items else default_stack
+    tags = []
 
-
-def build_table(projects, repos, col2_header, col3_header):
-    lines = [
-        f"| # | {col2_header} | {col3_header} | Status |",
-        "|:-:|:---|:---|:---:|",
-    ]
-    for p in projects:
-        repo = find_repo(repos, p["keywords"])
-        if repo:
-            title_cell = f"**[{p['title']}]({repo['html_url']})**"
-            stack_cell = build_stack(repo, p["default_stack"])
-            status_cell = "🟢 Live"
+    for t in topics[:4]:
+        lower = t.lower()
+        if lower in ACRONYMS:
+            tags.append(f"`{ACRONYMS[lower]}`")
         else:
-            title_cell = f"**{p['title']}**"
-            stack_cell = p["default_stack"]
-            status_cell = p["fallback_status"]
-        lines.append(f"| {p['num']} | {title_cell} | {stack_cell} | {status_cell} |")
-    return "\n".join(lines)
+            tags.append(f"`{t.replace('-', ' ').title()}`")
+
+    if lang and lang.lower() not in [t.lower() for t in topics]:
+        tags.append(f"`{lang}`")
+
+    return " · ".join(tags[:5]) if tags else "`Cloud / DevOps`"
 
 
-def replace_section(content, start_marker, end_marker, replacement):
-    pattern = re.compile(rf"({re.escape(start_marker)})(.*?)({re.escape(end_marker)})", re.DOTALL)
-    return pattern.sub(rf"\1\n{replacement}\n\3", content)
+def build_table(repos):
+    visible = [
+        r for r in repos
+        if not r.get("private") and r["name"].lower() not in IGNORED_REPOS
+    ]
+
+    if not visible:
+        return 0, "_No public projects available yet._"
+
+    lines = [
+        "| # | Project Title | Core Stack | Last Updated | Status |",
+        "|:-:|:---|:---|:---:|:---:|",
+    ]
+
+    for idx, repo in enumerate(visible, start=1):
+        num = f"{idx:02d}"
+        title = format_title(repo)
+        title_cell = f"**[{title}]({repo['html_url']})**"
+        stack_cell = format_stack(repo)
+        updated = (repo.get("pushed_at") or repo.get("updated_at") or "")[:10]
+        status_cell = "🟢 Live"
+        lines.append(f"| {num} | {title_cell} | {stack_cell} | {updated} | {status_cell} |")
+
+    return len(visible), "\n".join(lines)
+
+
+def replace_block(content, start_marker, end_marker, replacement):
+    pattern = re.compile(
+        rf"({re.escape(start_marker)})(.*?)({re.escape(end_marker)})",
+        re.DOTALL,
+    )
+    if not pattern.search(content):
+        raise ValueError(f"Markers not found: {start_marker} .. {end_marker}")
+    return pattern.sub(rf"\1\n{replacement}\n\3", content, count=1)
 
 
 def main():
-    repos = fetch_repos()
-    dhaka_time = datetime.now(timezone(timedelta(hours=6))).strftime("%d %b %Y, %I:%M %p BST")
-    date_line = f"<sub>🔄 Auto-Synced: **{dhaka_time}** · Live Status powered by GitHub Actions</sub>"
+    repos = fetch_public_repos()
+    total_count, table_md = build_table(repos)
 
-    core_table = build_table(CORE_PROJECTS, repos, "Project Title", "Core Stack")
-    gpu_table = build_table(GPU_PROJECTS, repos, "Project Name", "Core Focus / Stack")
+    dhaka_date = datetime.now(timezone(timedelta(hours=6))).strftime("%d %b %Y")
+    stats_md = f"**Total Public Projects:** `{total_count}` · **Last Updated:** `{dhaka_date}`"
 
     with open("README.md", "r", encoding="utf-8") as f:
         readme = f.read()
 
-    readme = replace_section(readme, "<!-- DATE_START -->", "<!-- DATE_END -->", date_line)
-    readme = replace_section(readme, "<!-- CORE_START -->", "<!-- CORE_END -->", core_table)
-    readme = replace_section(readme, "<!-- GPU_START -->", "<!-- GPU_END -->", gpu_table)
+    readme = replace_block(readme, "<!-- STATS_START -->", "<!-- STATS_END -->", stats_md)
+    readme = replace_block(readme, "<!-- REPOS_START -->", "<!-- REPOS_END -->", table_md)
 
     with open("README.md", "w", encoding="utf-8") as f:
         f.write(readme)
