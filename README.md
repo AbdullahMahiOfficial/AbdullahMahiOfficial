@@ -14,18 +14,12 @@
 
 ---
 
-## 🏗️ Production Projects & Engineering Portfolio
+<h2 align="center">🏗️ Production Projects &amp; Engineering Portfolio</h2>
 
 <!-- STATS_START -->
-**Total Public Projects:** `3` · **Last Updated:** `21 Dec 2026`
 <!-- STATS_END -->
 
 <!-- REPOS_START -->
-| # | Project Title | Year | Status |
-|:-:|:---|:---:|:---:|
-| 01 | **[AKS PostgreSQL 16 HA Cluster with Patroni & pgBackRest](https://github.com/AbdullahMahiOfficial/aks-postgresql-ha-patroni)** | 2026 | 🟢 Live |
-| 02 | **[Portfolio 1.1](https://github.com/AbdullahMahiOfficial/Portfolio-1.1)** | 2026 | 🟢 Live |
-| 03 | **[Kubernetes Microservices HPA Autoscaling](https://github.com/AbdullahMahiOfficial/k8s-microservices-hpa-autoscaling)** | 2025 | 🟢 Live |
 <!-- REPOS_END -->
 
 ---
