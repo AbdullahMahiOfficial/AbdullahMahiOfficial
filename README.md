@@ -18,7 +18,7 @@
 
 <!-- REPOS_START -->
 | Project Title | Year | Status |
-|:---|:---:|:---:|
+| :--- | :---: | :---: |
 | [AKS PostgreSQL 16 HA Cluster with Patroni & pgBackRest](https://github.com/AbdullahMahiOfficial/aks-postgresql-ha-patroni) | 2026 | 🟢 Live |
 | [Portfolio 1.1](https://github.com/AbdullahMahiOfficial/Portfolio-1.1) | 2026 | 🟢 Live |
 | [Kubernetes Microservices HPA Autoscaling](https://github.com/AbdullahMahiOfficial/k8s-microservices-hpa-autoscaling) | 2025 | 🟢 Live |
