@@ -26,6 +26,9 @@
 </tr>
 </thead>
 <tbody>
+  
+<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  
 <tr>
 <td align="left"><a href="https://github.com/AbdullahMahiOfficial/aks-postgresql-ha-patroni">AKS PostgreSQL 16 HA Cluster with Patroni &amp; pgBackRest</a></td>
 <td align="center">2026</td>
@@ -41,9 +44,9 @@
 <td align="center">2025</td>
 <td align="center">🟢&nbsp;Live</td>
 </tr>
+
 <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+
 </tbody>
 </table>
 <!-- REPOS_END -->
