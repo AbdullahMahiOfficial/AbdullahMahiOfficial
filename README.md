@@ -17,14 +17,35 @@
 <h2 align="center">🏗️ Production Projects &amp; Engineering Portfolio</h2>
 
 <!-- REPOS_START -->
-| Project Title | Year | Status |
-| :--- | :---: | :---: |
-| [AKS PostgreSQL 16 HA Cluster with Patroni & pgBackRest](https://github.com/AbdullahMahiOfficial/aks-postgresql-ha-patroni) | 2026 | 🟢 Live |
-| [Portfolio 1.1](https://github.com/AbdullahMahiOfficial/Portfolio-1.1) | 2026 | 🟢 Live |
-| [Kubernetes Microservices HPA Autoscaling](https://github.com/AbdullahMahiOfficial/k8s-microservices-hpa-autoscaling) | 2025 | 🟢 Live |
-| &nbsp; | &nbsp; | &nbsp; |
-| &nbsp; | &nbsp; | &nbsp; |
-| &nbsp; | &nbsp; | &nbsp; |
+<table width="100%">
+<thead>
+<tr>
+<th width="70%" align="left">Project Title&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;</th>
+<th width="15%" align="center">Year</th>
+<th width="15%" align="center">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><a href="https://github.com/AbdullahMahiOfficial/aks-postgresql-ha-patroni">AKS PostgreSQL 16 HA Cluster with Patroni &amp; pgBackRest</a></td>
+<td align="center">2026</td>
+<td align="center">🟢&nbsp;Live</td>
+</tr>
+<tr>
+<td align="left"><a href="https://github.com/AbdullahMahiOfficial/Portfolio-1.1">Portfolio 1.1</a></td>
+<td align="center">2026</td>
+<td align="center">🟢&nbsp;Live</td>
+</tr>
+<tr>
+<td align="left"><a href="https://github.com/AbdullahMahiOfficial/k8s-microservices-hpa-autoscaling">Kubernetes Microservices HPA Autoscaling</a></td>
+<td align="center">2025</td>
+<td align="center">🟢&nbsp;Live</td>
+</tr>
+<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+</tbody>
+</table>
 <!-- REPOS_END -->
 
 ---
