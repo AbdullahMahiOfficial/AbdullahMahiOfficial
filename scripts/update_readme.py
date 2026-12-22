@@ -12,7 +12,6 @@ IGNORED_REPOS = {
     "updateportfoliosite",
 }
 
-# যে প্রজেক্টগুলোর লিংক/টাইটেল আপনি নিজে সেট করে রেখেছেন
 MANUAL_PROJECTS = [
     (
         "AKS PostgreSQL 16 HA Cluster with Patroni & pgBackRest",
@@ -37,7 +36,6 @@ MANUAL_PROJECTS = [
     ),
 ]
 
-# ভবিষ্যতে একে একে যোগ করার জন্য খালি স্লট (চাইলে বাড়াতে বা কমাতে পারেন)
 EMPTY_SLOTS = 3
 
 
@@ -78,7 +76,7 @@ def fetch_public_repo_map() -> dict[str, dict]:
 def build_markdown_table(repo_map: dict[str, dict]) -> str:
     rows = [
         "| Project Title | Year | Status |",
-        "|:---|:---:|:---:|",
+        "| :--- | :---: | :---: |",
     ]
 
     for title, url, repo_key, default_year, status in MANUAL_PROJECTS:
